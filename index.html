@@ -36,7 +36,7 @@ footer{padding:25px 0;display:flex;justify-content:space-between;color:var(--mut
 @keyframes company-scroll-fixed{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
 @media(max-width:640px){.company-marquee .company-logo{flex-basis:170px!important;width:170px!important;height:90px!important;min-height:90px!important}.company-marquee{height:106px}}
 @media(prefers-reduced-motion:reduce){.company-marquee .company-logos{animation:none!important}}
-.map-marker-tooltip{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);min-width:180px;max-width:230px;padding:10px 12px;background:#fffdf8;border:1px solid #dedbd0;border-radius:7px;box-shadow:0 5px 18px rgba(32,33,30,.16);color:#20211e;font:11px/1.45 Arial,sans-serif;white-space:normal;opacity:0;visibility:hidden;transition:opacity .18s ease,visibility .18s ease;pointer-events:none;filter:none;z-index:10}.map-marker-tooltip strong,.map-marker-tooltip span,.map-marker-tooltip em{display:block}.map-marker-tooltip strong{font-size:12px;margin-bottom:3px}.map-marker-tooltip span{color:#66665e}.map-marker-tooltip em{font-style:normal;text-transform:uppercase;letter-spacing:.08em;font-size:9px;color:#e53935;margin-top:5px}.html-element:hover .map-marker-tooltip,.map-marker-tooltip:hover{opacity:1;visibility:visible}</style></head><body>
+.map-marker-tooltip{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);min-width:180px;max-width:230px;padding:10px 12px;background:#fffdf8;border:1px solid #dedbd0;border-radius:7px;box-shadow:0 5px 18px rgba(32,33,30,.16);color:#20211e;font:11px/1.45 Arial,sans-serif;white-space:normal;opacity:0;visibility:hidden;transition:opacity .18s ease,visibility .18s ease;pointer-events:none;filter:none;z-index:10}.map-marker-tooltip strong,.map-marker-tooltip span,.map-marker-tooltip em{display:block}.map-marker-tooltip strong{font-size:12px;margin-bottom:3px}.map-marker-tooltip span{color:#66665e}.map-marker-tooltip em{font-style:normal;text-transform:uppercase;letter-spacing:.08em;font-size:9px;color:#e53935;margin-top:5px}.map-location-marker:hover .map-marker-tooltip,.map-location-marker:focus-within .map-marker-tooltip{opacity:1;visibility:visible}</style></head><body>
 <div class="wrap"><header><a class="brand" href="#home">ASR.</a><nav class="nav"><a href="#about">ABOUT</a><a href="#work">SELECTED WORK</a><a href="#experience">EXPERIENCE</a><a href="#education">EDUCATION</a><a href="#contact">CONTACT</a></nav><span class="mono muted">INDIA · OPEN TO OPPORTUNITIES</span></header>
 <main><section class="hero" id="home" style="border:0"><div class="hero-top"><div class="hero-title"><div class="eyebrow mono">BUSINESS OPERATIONS · STRATEGY · GROWTH</div><h1>ADITYA<span class="last">SINGH</span><span>RAJAWAT.</span></h1></div><aside class="hero-map-wrap" aria-label="Map of work and education locations"><div class="hero-map-heading">MY JOURNEY · WORK & EDUCATION</div><div id="journey-map" class="hero-map"></div><div class="hero-map-note">Pins show city- or region-level locations, not exact branch addresses.</div></aside><div class="hero-bottom"><div class="hero-line">Building clarity between business strategy and execution.</div><div class="hero-copy">A business professional with a foundation in finance and international business, and hands-on experience across operations, client management, growth and market research.<div class="actions"><a class="btn primary" href="#work">EXPLORE MY WORK ↘</a><a class="btn" href="ADITYA%20SINGH%20RAJAWAT%20FO%20(1).pdf" download>DOWNLOAD RESUME ↓</a><a class="btn" href="#contact">GET IN TOUCH ↗</a></div></div></div></div><div class="hero-foot"><span>FINANCE · OPERATIONS · CUSTOMER EXPERIENCE</span><span>BASED IN INDIA · GLOBAL EXPERIENCE</span></div></section>
 <section id="about"><div class="section-head reveal"><div><div class="kicker">01 / ABOUT</div><h2>Commercial thinking.<br>Hands-on execution.</h2></div><p class="intro">Connecting the detail of day-to-day operations with the bigger picture of business performance.</p></div><div class="about-grid reveal"><div class="lead">I enjoy solving practical business problems — understanding what needs to happen, aligning people around it, and following through.</div><div><p class="bodycopy">My experience spans startup business development, enterprise onboarding, account coordination, employer research and frontline operations in Canada. I bring a finance and marketing education together with a practical, adaptable approach to getting work done.</p><div class="pills"><span class="pill">Business operations</span><span class="pill">Founder's office</span><span class="pill">Growth strategy</span><span class="pill">Account management</span><span class="pill">Market research</span><span class="pill">AI-enabled productivity</span></div></div></div></section>
@@ -68,21 +68,11 @@ const locations=[
 const pins=locations.map(p=>({...p,size:0.55}));
 const locationMarkers=locations.map(p=>{
  const el=document.createElement('div');
+ el.className='map-location-marker';
  el.setAttribute('aria-label',p.title);
  el.innerHTML='<svg width="22" height="28" viewBox="0 0 24 32" aria-hidden="true"><path d="M12 31C9.5 25.5 2 17.1 2 11.5a10 10 0 1 1 20 0C22 17.1 14.5 25.5 12 31Z" fill="#e53935" stroke="#fff" stroke-width="1.5"/><circle cx="12" cy="11.5" r="3.4" fill="#fff"/></svg><div class="map-marker-tooltip"><strong>'+p.title+'</strong><span>'+p.detail+'</span><em>'+p.kind+'</em></div>';
  el.style.cssText='width:22px;height:28px;position:relative;transform:translate(-50%,-95%);filter:drop-shadow(0 2px 3px rgba(0,0,0,.28));pointer-events:auto;cursor:pointer;';
  return {...p,el};
-});
-const flightRoutes=[
- {from:{lat:12.9716,lng:77.5946},to:{lat:49.2827,lng:-123.1207},duration:14500,offset:0},
- {from:{lat:25.2138,lng:75.8648},to:{lat:54.5,lng:-3.2},duration:12500,offset:5200}
-];
-const flightMarkers=flightRoutes.map((route,index)=>{
- const el=document.createElement('div');
- el.innerHTML='<span aria-hidden="true">✈</span>';
- el.setAttribute('aria-label','Animated flight route');
- el.style.cssText='font-family:Arial,sans-serif;font-size:25px;line-height:1;color:#747b55;text-shadow:0 1px 4px rgba(255,255,255,.95),0 2px 5px rgba(32,33,30,.35);transform:translate(-50%,-50%) rotate(-18deg);white-space:nowrap;pointer-events:none;z-index:5;';
- return {...route,lat:route.from.lat,lng:route.from.lng,el,index};
 });
 const globe=Globe()(mapEl)
  .globeImageUrl('https://unpkg.com/three-globe/example/img/earth-blue-marble.jpg')
@@ -91,25 +81,10 @@ const globe=Globe()(mapEl)
  .showAtmosphere(true).atmosphereColor('#9aa47a').atmosphereAltitude(0.16)
  .pointsData(pins).pointLat('lat').pointLng('lng').pointAltitude(0.025).pointRadius(0.48).pointColor('#e53935')
  .pointLabel(p=>'<div style="font:12px/1.5 Arial;color:#20211e"><b>'+p.title+'</b><br>'+p.detail+'<br><span style="color:#747b55">'+p.kind+'</span></div>')
- .htmlElementsData([...locationMarkers,...flightMarkers]).htmlLat(d=>d.lat).htmlLng(d=>d.lng).htmlAltitude(d=>d.index===undefined?0.04:0.095).htmlElement(d=>d.el);
+ .htmlElementsData(locationMarkers).htmlLat(d=>d.lat).htmlLng(d=>d.lng).htmlAltitude(0.04).htmlElement(d=>d.el);
 globe.width(mapEl.clientWidth).height(mapEl.clientHeight).showGraticules(true);
 globe.controls().autoRotate=true;globe.controls().autoRotateSpeed=0.65;globe.controls().enableZoom=false;globe.controls().enablePan=false;
 globe.pointOfView({lat:27,lng:35,altitude:2.35},0);
-const animateFlights=()=>{
- const now=performance.now();
- flightMarkers.forEach(route=>{
-  const progress=((now+route.offset)%route.duration)/route.duration;
-  const t=progress<0.5?progress*2:(1-progress)*2;
-  route.lat=route.from.lat+(route.to.lat-route.from.lat)*t;
-  let delta=route.to.lng-route.from.lng;
-  if(delta>180)delta-=360;if(delta< -180)delta+=360;
-  route.lng=route.from.lng+delta*t;
-  if(route.lng>180)route.lng-=360;if(route.lng< -180)route.lng+=360;
- });
- globe.htmlElementsData([...locationMarkers,...flightMarkers]);
-};
-animateFlights();
-setInterval(animateFlights,100);
 const resizeGlobe=()=>globe.width(mapEl.clientWidth).height(mapEl.clientHeight);
 if(window.ResizeObserver){new ResizeObserver(resizeGlobe).observe(mapEl)}else{window.addEventListener('resize',resizeGlobe)}
 </script>
