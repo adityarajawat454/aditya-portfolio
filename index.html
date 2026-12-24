@@ -73,6 +73,17 @@ const locationMarkers=locations.map(p=>{
  el.style.cssText='width:22px;height:28px;position:relative;transform:translate(-50%,-95%);filter:drop-shadow(0 2px 3px rgba(0,0,0,.28));pointer-events:auto;cursor:pointer;';
  return {...p,el};
 });
+const flightRoutes=[
+ {from:{lat:12.9716,lng:77.5946},to:{lat:49.2827,lng:-123.1207},duration:14500,offset:0},
+ {from:{lat:25.2138,lng:75.8648},to:{lat:54.5,lng:-3.2},duration:12500,offset:5200}
+];
+const flightMarkers=flightRoutes.map((route,index)=>{
+ const el=document.createElement('div');
+ el.innerHTML='<span aria-hidden="true">✈</span>';
+ el.setAttribute('aria-label','Animated flight route');
+ el.style.cssText='font-family:Arial,sans-serif;font-size:25px;line-height:1;color:#747b55;text-shadow:0 1px 4px rgba(255,255,255,.95),0 2px 5px rgba(32,33,30,.35);transform:translate(-50%,-50%) rotate(-18deg);white-space:nowrap;pointer-events:none;z-index:5;';
+ return {...route,lat:route.from.lat,lng:route.from.lng,el,index};
+});
 const globe=Globe()(mapEl)
  .globeImageUrl('https://unpkg.com/three-globe/example/img/earth-blue-marble.jpg')
  .bumpImageUrl('https://unpkg.com/three-globe/example/img/earth-topology.png')
@@ -80,10 +91,25 @@ const globe=Globe()(mapEl)
  .showAtmosphere(true).atmosphereColor('#9aa47a').atmosphereAltitude(0.16)
  .pointsData(pins).pointLat('lat').pointLng('lng').pointAltitude(0.025).pointRadius(0.48).pointColor('#e53935')
  .pointLabel(p=>'<div style="font:12px/1.5 Arial;color:#20211e"><b>'+p.title+'</b><br>'+p.detail+'<br><span style="color:#747b55">'+p.kind+'</span></div>')
- .htmlElementsData(locationMarkers).htmlLat(d=>d.lat).htmlLng(d=>d.lng).htmlAltitude(0.04).htmlElement(d=>d.el);
+ .htmlElementsData([...locationMarkers,...flightMarkers]).htmlLat(d=>d.lat).htmlLng(d=>d.lng).htmlAltitude(d=>d.index===undefined?0.04:0.095).htmlElement(d=>d.el);
 globe.width(mapEl.clientWidth).height(mapEl.clientHeight).showGraticules(true);
 globe.controls().autoRotate=true;globe.controls().autoRotateSpeed=0.65;globe.controls().enableZoom=false;globe.controls().enablePan=false;
 globe.pointOfView({lat:27,lng:35,altitude:2.35},0);
+const animateFlights=()=>{
+ const now=performance.now();
+ flightMarkers.forEach(route=>{
+  const progress=((now+route.offset)%route.duration)/route.duration;
+  const t=progress<0.5?progress*2:(1-progress)*2;
+  route.lat=route.from.lat+(route.to.lat-route.from.lat)*t;
+  let delta=route.to.lng-route.from.lng;
+  if(delta>180)delta-=360;if(delta< -180)delta+=360;
+  route.lng=route.from.lng+delta*t;
+  if(route.lng>180)route.lng-=360;if(route.lng< -180)route.lng+=360;
+ });
+ globe.htmlElementsData([...locationMarkers,...flightMarkers]);
+};
+animateFlights();
+setInterval(animateFlights,100);
 const resizeGlobe=()=>globe.width(mapEl.clientWidth).height(mapEl.clientHeight);
 if(window.ResizeObserver){new ResizeObserver(resizeGlobe).observe(mapEl)}else{window.addEventListener('resize',resizeGlobe)}
 </script>
