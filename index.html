@@ -66,11 +66,11 @@ const locations=[
 {lat:49.2827,lng:-123.1207,title:'Tim Hortons · Mucho Burrito · Freshslice',detail:'Work experience · British Columbia, Canada',kind:'Work'}
 ];
 const pins=locations.map(p=>({...p,size:0.55}));
-const arcs=[
-{startLat:25.2138,startLng:75.8648,endLat:49.2827,endLng:-123.1207},
-{startLat:12.9345,startLng:77.6055,endLat:54.5,endLng:-3.2},
-{startLat:12.9716,startLng:77.5946,endLat:49.2827,endLng:-123.1207}
+const flightRoutes=[
+{from:{lat:12.9716,lng:77.5946},to:{lat:49.2827,lng:-123.1207},duration:14500,delay:0,rotation:-28},
+{from:{lat:25.2138,lng:75.8648},to:{lat:54.5,lng:-3.2},duration:12500,delay:5200,rotation:-12}
 ];
+const flights=flightRoutes.map(r=>{const el=document.createElement('div');el.textContent='✈';el.setAttribute('aria-label','Animated flight path');el.style.cssText='font-size:21px;color:#747b55;text-shadow:0 1px 5px rgba(255,255,255,.95);filter:drop-shadow(0 1px 2px rgba(32,33,30,.25));transform:rotate('+r.rotation+'deg);pointer-events:none;';return {...r,el}});
 const globe=Globe()(mapEl)
  .globeImageUrl('https://unpkg.com/three-globe/example/img/earth-blue-marble.jpg')
  .bumpImageUrl('https://unpkg.com/three-globe/example/img/earth-topology.png')
@@ -79,10 +79,22 @@ const globe=Globe()(mapEl)
  .pointsData(pins).pointLat('lat').pointLng('lng').pointAltitude(0.025).pointRadius(0.48).pointColor(p=>p.kind==='Education'?'#b28a4c':'#747b55')
  .pointLabel(p=>'<div style="font:12px/1.5 Arial;color:#20211e"><b>'+p.title+'</b><br>'+p.detail+'<br><span style="color:#747b55">'+p.kind+'</span></div>')
  .ringsData(pins).ringLat('lat').ringLng('lng').ringColor(p=>p.kind==='Education'?()=> 'rgba(178,138,76,0.65)':()=> 'rgba(116,123,85,0.65)').ringMaxRadius(3.2).ringPropagationSpeed(1.4).ringRepeatPeriod(1100)
- .arcsData(arcs).arcColor(()=>['rgba(178,138,76,0.0)','rgba(116,123,85,0.9)']).arcDashLength(0.45).arcDashGap(0.25).arcDashAnimateTime(1800).arcStroke(0.45);
+ .htmlElementsData(flights).htmlLat(d=>d.lat).htmlLng(d=>d.lng).htmlAltitude(0.035).htmlElement(d=>d.el);
 globe.width(mapEl.clientWidth).height(mapEl.clientHeight).showGraticules(true);
 globe.controls().autoRotate=true;globe.controls().autoRotateSpeed=0.65;globe.controls().enableZoom=false;globe.controls().enablePan=false;
 globe.pointOfView({lat:27,lng:35,altitude:2.35},0);
+const animateFlights=()=>{
+ const now=Date.now();
+ const active=flights.map(f=>{
+  const progress=((now+f.delay)%f.duration)/f.duration;
+  const t=progress<0.5?progress*2:(1-progress)*2;
+  f.lat=f.from.lat+(f.to.lat-f.from.lat)*t;
+  f.lng=f.from.lng+(f.to.lng-f.from.lng)*t;
+  return f;
+ });
+ globe.htmlElementsData(active);
+};
+animateFlights();setInterval(animateFlights,90);
 const resizeGlobe=()=>globe.width(mapEl.clientWidth).height(mapEl.clientHeight);
 if(window.ResizeObserver){new ResizeObserver(resizeGlobe).observe(mapEl)}else{window.addEventListener('resize',resizeGlobe)}
 </script>
